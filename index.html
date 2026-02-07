@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReAdventure - Korean-English Reading Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        :root {
+            --page-white: #FFFFFF;
+            --page-cream: #FCFAF6;
+            --ink-black: #1A1A1A;
+            --ink-gray: #666666;
+            --border-gray: #DDDDDD;
+            --accent-blue: #0077CC;
+            --accent-green: #2E7D32;
+            --tooltip-bg: #FFFFFF;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            cursor: default;
+        }
+        .logo {
+        max-width: 320px;   /* adjust this number */
+        width: 100%;
+       height: auto;
+        margin-bottom: 15px;
+        }
+        /* Book Container */
+        .book-container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--page-white);
+            border-radius: 12px;
+            box-shadow: 
+                0 10px 40px var(--shadow-medium),
+                0 0 0 1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 40px;
+            min-height: 600px;
+            background: var(--page-cream);
+            border: 1px solid var(--border-gray);
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-gray);
+        }
+
+        .app-title {
+            font-family: 'Merriweather', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--ink-black);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .app-subtitle {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1.1rem;
+            color: var(--ink-gray);
+            font-weight: 400;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .welcome-content {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .welcome-content h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 2rem;
+            color: var(--ink-black);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .welcome-content p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: var(--ink-gray);
+            margin-bottom: 35px;
+            text-align: left;
+            padding: 0 20px;
+        }
+
+        /* Student Input */
+        .student-input-container {
+            background: var(--page-white);
+            border: 2px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 30px;
+            margin: 40px auto;
+            max-width: 500px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+
+        .student-input-container label {
+            display: block;
+            font-family: 'Merriweather', serif;
+            font-size: 1.3rem;
+            color: var(--ink-black);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .student-name-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            font-family: 'Source Sans Pro', sans-serif;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            background: var(--page-white);
+            color: var(--ink-black);
+            transition: all 0.2s ease;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .student-name-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(0, 119, 204, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0066B3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 119, 204, 0.25);
+        }
+
+        /* Story Screen */
+        .story-screen {
+            display: none; /* Hidden by default */
+        }
+
+        /* Show class for story screen */
+        .show {
+            display: block !important;
+        }
+
+        /* Hide class for welcome screen */
+        .hide {
+            display: none !important;
+        }
+
+        /* Story Header */
+        .story-header {
+            background: var(--page-white);
+            border-bottom: 2px solid var(--border-gray);
+            padding: 20px 25px;
+            margin: -40px -40px 30px -40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-info {
+            font-size: 1.1rem;
+            color: var(--ink-gray);
+        }
+
+        .student-name-display {
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .story-title-display {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            color: var(--ink-black);
+            font-weight: 600;
+        }
+
+        /* Story Text */
+        .story-text {
+            font-family: 'Merriweather', serif;
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: var(--ink-black);
+            text-align: justify;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .story-text p {
+            margin-bottom: 25px;
+            text-indent: 40px;
+        }
+
+        /* Interactive Words */
+        .interactive-word {
+            position: relative;
+            display: inline-block;
+            padding: 0 2px;
+            margin: 0 1px;
+            cursor: help;
+            border-radius: 3px;
+            transition: all 0.15s ease;
+        }
+
+        .interactive-word:hover {
+            background: rgba(0, 119, 204, 0.08);
+        }
+
+        /* Korean Tooltip */
+        .korean-tooltip {
+            position: fixed;
+            background: var(--tooltip-bg);
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 6px 20px var(--shadow-medium);
+            z-index: 10000;
+            display: none;
+            max-width: 280px;
+            font-family: 'Noto Sans KR', sans-serif;
+            animation: tooltipAppear 0.2s ease-out;
+            pointer-events: none;
+        }
+
+        .korean-tooltip.show {
+            display: block;
+        }
+
+        .tooltip-english {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .tooltip-korean {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--ink-black);
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .tooltip-romanized {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 0.9rem;
+            color: var(--ink-gray);
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .tooltip-example {
+            font-size: 0.9rem;
+            color: var(--ink-gray);
+            line-height: 1.5;
+            border-top: 1px dashed var(--border-gray);
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        /* Audio Controls */
+        .audio-controls {
+            background: var(--page-white);
+            border: 2px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+
+        .audio-controls h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            color: var(--ink-black);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .audio-btn {
+            padding: 14px 18px;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            background: var(--page-white);
+            color: var(--ink-black);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .audio-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .audio-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #eee;
+            color: #999;
+        }
+
+        .audio-btn.recording {
+            background: #ffebee;
+            color: #d32f2f;
+            border-color: #d32f2f;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Recording Indicator */
+        .recording-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #d32f2f;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        /* Choices */
+        .choices-container {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border-gray);
+        }
+
+        .choices-header {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            color: var(--ink-black);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: 18px 25px;
+            margin-bottom: 15px;
+            font-family: 'Merriweather', serif;
+            font-size: 1.2rem;
+            background: var(--page-white);
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--ink-black);
+            position: relative;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            transform: translateX(5px);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f8f9fa;
+            border-color: #eee;
+            color: #999;
+        }
+
+        .choice-btn:disabled::after {
+            content: '🔒';
+            position: absolute;
+            right: 25px;
+            font-size: 1.2rem;
+            opacity: 0.5;
+        }
+
+        /* Progress Box (Near Footer) */
+        .progress-box {
+            background: var(--page-white);
+            border: 2px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 40px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+
+        .progress-box h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            color: var(--ink-black);
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border-gray);
+            transition: all 0.2s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px var(--shadow-light);
+            border-color: var(--accent-blue);
+        }
+
+        .stat-value {
+            font-family: 'Merriweather', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 0.9rem;
+            color: var(--ink-gray);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* How-to Box */
+        .how-to-box {
+            background: var(--page-white);
+            border: 2px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+
+        .how-to-box h4 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.2rem;
+            color: var(--ink-black);
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .how-to-box ul {
+            padding-left: 25px;
+            color: var(--ink-gray);
+            line-height: 1.7;
+        }
+
+        .how-to-box li {
+            margin-bottom: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes tooltipAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-content {
+                padding: 25px;
+            }
+            
+            .app-title {
+                font-size: 2.2rem;
+            }
+            
+            .story-text {
+                font-size: 1.1rem;
+            }
+            
+            .audio-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-content {
+                padding: 20px;
+            }
+            
+            .app-title {
+                font-size: 1.8rem;
+            }
+            
+            .story-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <div class="page-content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <header class="app-header">
+                    <!--<h1 class="app-title">ReAdventure</h1>
+                    <p class="app-subtitle">Korean-English Reading Adventure</p>-->
+                    <img src="Readventure_logo.png" alt="ReAdventure Logo" class="logo">
+                </header>
+
+                <div class="welcome-content">
+                    <!--<h2>Welcome to Your Reading Journey</h2>
+                    <p>This is an interactive story where your reading choices change the adventure. Read each page aloud, then decide what happens next.</p>
+                    <p>Hover over any word with your mouse pointer to see Korean translations appear in helpful bubbles.</p>-->
+
+                    <div class="student-input-container">
+                        <label for="studentName">Welcome!</label>
+                        <input type="text" 
+                               id="studentName" 
+                               class="student-name-input" 
+                               placeholder="Type in your classcard ID"
+                               maxlength="30">
+                        <button class="btn btn-primary" id="startBtn">
+                            Start Reading Adventure
+                        </button>
+                    </div>
+
+                    <div class="how-to-box">
+                        <h4>📖 How to Use This Adventure:</h4>
+                        <ul>
+                            <li><strong>Read Aloud:</strong> Record yourself reading each page</li>
+                            <li><strong>Korean Help:</strong> Hover over any word to see its Korean translation</li>
+                            <li><strong>Make Choices:</strong> After recording, decide what happens in the story</li>
+                            <li><strong>Track Progress:</strong> Watch your reading stats grow!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story Screen (initially hidden) -->
+            <div class="story-screen" id="storyScreen">
+                <!-- Story Header -->
+                <div class="story-header">
+                    <div class="student-info">
+                        Reader: <span class="student-name-display" id="studentNameDisplay"></span>
+                    </div>
+                    <div class="story-title-display" id="storyTitleDisplay"></div>
+                </div>
+
+                <!-- Audio Controls -->
+                <div class="audio-controls">
+                    <h3>🎤 Reading Practice</h3>
+                    <div class="audio-buttons">
+                        <button class="audio-btn" id="listenBtn">
+                            🔊 Listen to Story
+                        </button>
+                        <button class="audio-btn" id="recordBtn">
+                            <span class="recording-indicator" style="display: none;"></span>
+                            🎤 Record My Reading
+                        </button>
+                        <button class="audio-btn" id="playbackBtn" disabled>
+                            ▶️ Hear My Recording
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Story Text -->
+                <div class="story-text" id="storyText"></div>
+
+                <!-- Choices -->
+                <div class="choices-container">
+                    <h3 class="choices-header">What happens next?</h3>
+                    <div id="choicesList"></div>
+                </div>
+
+                <!-- Progress Box (Near Footer) -->
+                <div class="progress-box">
+                    <h3>Your Reading Progress</h3>
+                    <div class="progress-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="pagesRead">0</span>
+                            <span class="stat-label">Pages Read</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="choicesMade">0</span>
+                            <span class="stat-label">Choices Made</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="endingsFound">0</span>
+                            <span class="stat-label">Endings Found</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="timeSpent">0m</span>
+                            <span class="stat-label">Time Reading</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How-to Box -->
+                <div class="how-to-box">
+                    <h4>💡 Korean Vocabulary Help:</h4>
+                    <p>Move your mouse pointer over any word in the story. A small bubble will appear showing:</p>
+                    <ul>
+                        <li>The Korean translation (한국어)</li>
+                        <li>Romanized pronunciation</li>
+                        <li>Example sentence in both English and Korean</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Korean Tooltip -->
+    <div class="korean-tooltip" id="koreanTooltip">
+        <div class="tooltip-english" id="tooltipEnglish"></div>
+        <div class="tooltip-korean" id="tooltipKorean"></div>
+        <div class="tooltip-romanized" id="tooltipRomanized"></div>
+        <div class="tooltip-example" id="tooltipExample"></div>
+    </div>
+
+    <script>
+        // ============================================
+        // SIMPLIFIED KOREAN DICTIONARY
+        // ============================================
+        const koreanDictionary = {
+            "one": { korean: "하나", romanized: "hana", example: "I have one book. (책 하나를 가지고 있습니다.)" },
+            "quiet": { korean: "조용한", romanized: "joyonghan", example: "The library is quiet. (도서관은 조용합니다.)" },
+            "evening": { korean: "저녁", romanized: "jeonyeok", example: "We eat dinner in the evening. (우리는 저녁에 저녁을 먹습니다.)" },
+            "discover": { korean: "발견하다", romanized: "balgyeonhada", example: "I discovered a secret. (나는 비밀을 발견했습니다.)" },
+            "old": { korean: "오래된", romanized: "oraedoen", example: "This is an old castle. (이것은 오래된 성입니다.)" },
+            "map": { korean: "지도", romanized: "jido", example: "The map shows the way. (지도가 길을 보여줍니다.)" },
+            "grandfather": { korean: "할아버지", romanized: "harabeoji", example: "My grandfather tells stories. (할아버지께서 이야기를 해주십니다.)" },
+            "library": { korean: "도서관", romanized: "doseogwan", example: "I study in the library. (나는 도서관에서 공부합니다.)" },
+            "shows": { korean: "보여주다", romanized: "boyeojuda", example: "He shows me the picture. (그가 나에게 그림을 보여줍니다.)" },
+            "location": { korean: "위치", romanized: "wichi", example: "The hotel's location is perfect. (호텔의 위치는 완벽합니다.)" },
+            "mysterious": { korean: "신비로운", romanized: "sinbiroun", example: "The forest is mysterious. (숲은 신비롭습니다.)" },
+            "castle": { korean: "성", romanized: "seong", example: "The castle has tall towers. (성에는 높은 탑이 있습니다.)" },
+            "hidden": { korean: "숨겨진", romanized: "sumgyeojin", example: "The treasure is hidden. (보물은 숨겨져 있습니다.)" },
+            "deep": { korean: "깊은", romanized: "gipeun", example: "The ocean is very deep. (바다는 매우 깊습니다.)" },
+            "forest": { korean: "숲", romanized: "sup", example: "We walked through the forest. (우리는 숲을 걸어갔습니다.)" },
+            "according": { korean: "따르면", romanized: "ttareumyeon", example: "According to the book... (책에 따르면...)" },
+            "legend": { korean: "전설", romanized: "jeonseol", example: "There is an old legend. (오래된 전설이 있습니다.)" },
+            "holds": { korean: "가지고 있다", romanized: "gajigo itda", example: "The box holds secrets. (상자에는 비밀이 들어 있습니다.)" },
+            "powerful": { korean: "강력한", romanized: "gangnyeokan", example: "He has a powerful voice. (그는 강력한 목소리를 가지고 있습니다.)" },
+            "secret": { korean: "비밀", romanized: "bimil", example: "Don't tell the secret. (비밀을 말하지 마세요.)" },
+            "decide": { korean: "결정하다", romanized: "gyeoljeonghada", example: "I decide to go. (나는 가기로 결정합니다.)" },
+            "follow": { korean: "따르다", romanized: "ttareuda", example: "Follow me, please. (저를 따라오세요.)" },
+            "long": { korean: "긴", romanized: "gin", example: "It was a long journey. (긴 여정이었습니다.)" },
+            "walk": { korean: "걷기", romanized: "geotgi", example: "We went for a walk. (우리는 산책을 했습니다.)" },
+            "through": { korean: "통해서", romanized: "tonghaeseo", example: "We walked through the park. (우리는 공원을 통해서 걸었습니다.)" },
+            "dark": { korean: "어두운", romanized: "eoduun", example: "The room is dark. (방이 어둡습니다.)" },
+            "finally": { korean: "마침내", romanized: "machimnae", example: "Finally, we arrived. (마침내 우리가 도착했습니다.)" },
+            "see": { korean: "보다", romanized: "boda", example: "I can see the mountain. (나는 산을 볼 수 있습니다.)" },
+            "gates": { korean: "문", romanized: "mun", example: "The castle gates are big. (성문은 큽니다.)" },
+            "big": { korean: "큰", romanized: "keun", example: "It's a big house. (큰 집입니다.)" },
+            "made": { korean: "만든", romanized: "mandeun", example: "Made in Korea. (한국에서 만들어진)" },
+            "iron": { korean: "철", romanized: "cheol", example: "The gate is made of iron. (문은 철로 만들어졌습니다.)" },
+            "covered": { korean: "덮인", romanized: "deopin", example: "The ground is covered with snow. (땅이 눈으로 덮여 있습니다.)" },
+            "beautiful": { korean: "아름다운", romanized: "areumdaun", example: "She is beautiful. (그녀는 아름답습니다.)" },
+            "ivy": { korean: "담쟁이덩굴", romanized: "damjaengideonggul", example: "Ivy grows on the wall. (담쟁이덩굴이 벽에 자랍니다.)" },
+            "moon": { korean: "달", romanized: "dal", example: "The moon is full tonight. (오늘 밤 달이 완전히 찼습니다.)" },
+            "shines": { korean: "빛나다", romanized: "binnada", example: "The sun shines brightly. (해가 밝게 빛납니다.)" },
+            "brightly": { korean: "밝게", romanized: "balkge", example: "The stars shine brightly. (별들이 밝게 빛납니다.)" },
+            "above": { korean: "위에", romanized: "wie", example: "The bird flies above. (새가 위로 날아갑니다.)" },
+            "tall": { korean: "높은", romanized: "nopeun", example: "He is a tall man. (그는 키가 큰 남자입니다.)" },
+            "towers": { korean: "탑", romanized: "tap", example: "The castle has two towers. (성에는 두 개의 탑이 있습니다.)" },
+            "push": { korean: "밀다", romanized: "milda", example: "Push the door to open. (문을 열려면 밀어주세요.)" },
+            "heavy": { korean: "무거운", romanized: "mugeoun", example: "The box is heavy. (상자가 무겁습니다.)" },
+            "look": { korean: "보다", romanized: "boda", example: "Look at the picture. (사진을 보세요.)" },
+            "another": { korean: "다른", romanized: "dareun", example: "Choose another book. (다른 책을 선택하세요.)" },
+            "way": { korean: "길", romanized: "gil", example: "This is the way home. (이것이 집으로 가는 길입니다.)" },
+            "inside": { korean: "안쪽", romanized: "anjjok", example: "Go inside the house. (집 안으로 들어가세요.)" },
+            "you": { korean: "너", romanized: "neo", example: "You are my friend. (너는 나의 친구입니다.)" },
+            "the": { korean: "그", romanized: "geu", example: "The book is interesting. (그 책은 재미있습니다.)" },
+            "and": { korean: "그리고", romanized: "geurigo", example: "You and me. (너와 나)" },
+            "to": { korean: "에게", romanized: "ege", example: "Give it to me. (나에게 주세요.)" }
+        };
+
+        // ============================================
+        // SIMPLE STORY DATA
+        // ============================================
+        const storyData = {
+            title: "The Moonstone Castle Mystery",
+            pages: {
+                start: {
+                    id: 1,
+                    text: `One quiet evening, you discover an old map in your grandfather's library. The map shows the location of the mysterious Moonstone Castle, hidden deep in the Whispering Forest. According to the legend, the castle holds a powerful secret.
+                    
+                    You decide to follow the map. After a long walk through the dark forest, you finally see the castle gates. They are big and made of iron, covered in beautiful ivy. The moon shines brightly above the tall towers.
+                    
+                    What will you do first?`,
+                    choices: [
+                        { text: "Push the heavy gates open", next: "enter_gates", requiresRecording: true },
+                        { text: "Look for another way inside", next: "find_entrance", requiresRecording: true }
+                    ],
+                    interactiveWords: [
+                        "one", "quiet", "evening", "discover", "old", "map", "grandfather", "library", 
+                        "shows", "location", "mysterious", "castle", "hidden", "deep", "forest", 
+                        "according", "legend", "holds", "powerful", "secret", "decide", "follow", 
+                        "long", "walk", "through", "dark", "finally", "see", "gates", "big", 
+                        "made", "iron", "covered", "beautiful", "ivy", "moon", "shines", "brightly", 
+                        "above", "tall", "towers", "push", "heavy", "look", "another", "way", "inside"
+                    ]
+                },
+                enter_gates: {
+                    id: 2,
+                    text: `You push against the heavy gates with all your strength. They creak open slowly, revealing a grand courtyard. In the center stands a beautiful fountain with clear water. Moonlight reflects on the water's surface.
+                    
+                    To your left, you see an open doorway leading into the castle. To your right, there's a path that goes around the castle walls. The air feels cold and still.
+                    
+                    Which path will you choose?`,
+                    choices: [
+                        { text: "Enter through the open doorway", next: "enter_doorway", requiresRecording: true },
+                        { text: "Follow the path around the castle", next: "follow_path", requiresRecording: true }
+                    ],
+                    interactiveWords: [
+                        "push", "against", "heavy", "gates", "strength", "creak", "open", "slowly", 
+                        "revealing", "grand", "courtyard", "center", "stands", "beautiful", "fountain", 
+                        "clear", "water", "moonlight", "reflects", "surface", "left", "see", "open", 
+                        "doorway", "leading", "castle", "right", "path", "goes", "around", "walls", 
+                        "air", "feels", "cold", "still", "enter", "through", "follow"
+                    ]
+                },
+                hero_ending: {
+                    id: 10,
+                    text: `Congratulations! You have successfully solved the mystery of Moonstone Castle. Through careful reading and smart choices, you discovered the ancient secret and restored peace to the forest.
+                    
+                    The castle's magic now protects the Whispering Forest, and animals return to their homes. You leave as a hero, with new confidence in your reading abilities.`,
+                    isEnding: true,
+                    endingType: "hero",
+                    endingMessage: "🏆 Reading Champion!"
+                }
+            }
+        };
+
+        // ============================================
+        // KOREAN TOOLTIP SYSTEM
+        // ============================================
+        const KoreanTooltip = {
+            currentTimeout: null,
+            
+            show(word, x, y) {
+                // Clear any pending timeout
+                if (this.currentTimeout) {
+                    clearTimeout(this.currentTimeout);
+                }
+                
+                const wordData = koreanDictionary[word.toLowerCase()];
+                if (!wordData) return;
+                
+                const $tooltip = $('#koreanTooltip');
+                
+                // Update tooltip content
+                $('#tooltipEnglish').text(word.charAt(0).toUpperCase() + word.slice(1));
+                $('#tooltipKorean').text(wordData.korean);
+                $('#tooltipRomanized').text(`(${wordData.romanized})`);
+                $('#tooltipExample').text(wordData.example);
+                
+                // Position tooltip
+                const tooltipWidth = $tooltip.outerWidth();
+                const tooltipHeight = $tooltip.outerHeight();
+                
+                // Calculate position (slightly above and to the right of cursor)
+                let left = x + 15;
+                let top = y - tooltipHeight - 10;
+                
+                // Adjust if off-screen
+                if (left + tooltipWidth > window.innerWidth - 20) {
+                    left = x - tooltipWidth - 15;
+                }
+                if (top < 20) {
+                    top = y + 25;
+                }
+                if (left < 20) {
+                    left = 20;
+                }
+                
+                // Apply position
+                $tooltip.css({
+                    left: left + 'px',
+                    top: top + 'px'
+                });
+                
+                // Show tooltip
+                $tooltip.addClass('show');
+                
+                // Hide tooltip after 5 seconds if still hovering
+                this.currentTimeout = setTimeout(() => {
+                    this.hide();
+                }, 5000);
+            },
+            
+            hide() {
+                $('#koreanTooltip').removeClass('show');
+                if (this.currentTimeout) {
+                    clearTimeout(this.currentTimeout);
+                    this.currentTimeout = null;
+                }
+            }
+        };
+
+        // ============================================
+        // STORY TEXT PROCESSOR
+        // ============================================
+        const StoryProcessor = {
+            processText(text, interactiveWords) {
+                // Create a copy of the text
+                let processedText = text;
+                
+                // Sort words by length (longest first) to avoid partial matches
+                const sortedWords = [...new Set(interactiveWords)].sort((a, b) => b.length - a.length);
+                
+                // Replace each interactive word with a span
+                sortedWords.forEach(word => {
+                    const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                    processedText = processedText.replace(regex, match => {
+                        // Preserve the original case
+                        return `<span class="interactive-word" data-word="${word.toLowerCase()}">${match}</span>`;
+                    });
+                });
+                
+                return processedText;
+            }
+        };
+
+        // ============================================
+        // SIMPLE APP STATE
+        // ============================================
+        const AppState = {
+            studentName: '',
+            currentPage: 'start',
+            pagesRead: new Set(),
+            choicesMade: 0,
+            endingsFound: 0,
+            startTime: null,
+            currentRecording: null,
+            pageRecordings: {},
+            pageCompletion: {},
+
+            initPage(pageId) {
+                if (!this.pageCompletion[pageId]) {
+                    this.pageCompletion[pageId] = {
+                        hasRecorded: false,
+                        visited: false
+                    };
+                }
+                this.pageCompletion[pageId].visited = true;
+            },
+
+            markPageRecorded(pageId, recordingUrl) {
+                this.pageCompletion[pageId].hasRecorded = true;
+                this.pageRecordings[pageId] = recordingUrl;
+                this.currentRecording = recordingUrl;
+            },
+
+            canProceedFromCurrentPage() {
+                return this.pageCompletion[this.currentPage]?.hasRecorded || false;
+            }
+        };
+
+        // ============================================
+        // SIMPLE STORY MANAGER
+        // ============================================
+        const StoryManager = {
+            currentPageData: null,
+
+            loadPage(pageId) {
+                this.currentPageData = storyData.pages[pageId];
+                AppState.currentPage = pageId;
+                AppState.initPage(pageId);
+                AppState.pagesRead.add(pageId);
+
+                this.render();
+                this.updateProgress();
+
+                // Lock choices until recording is made
+                if (!this.currentPageData.isEnding) {
+                    this.lockChoices();
+                }
+            },
+
+            render() {
+                const page = this.currentPageData;
+                
+                // Process text with interactive words
+                const processedText = StoryProcessor.processText(
+                    page.text, 
+                    page.interactiveWords || []
+                );
+                
+                $('#storyText').html(processedText);
+                $('#storyTitleDisplay').text(storyData.title);
+                
+                // Render choices or ending
+                if (page.isEnding) {
+                    this.renderEnding();
+                } else {
+                    this.renderChoices();
+                }
+            },
+
+            renderChoices() {
+                const choicesHtml = this.currentPageData.choices
+                    .map((choice, index) => {
+                        const letter = String.fromCharCode(65 + index);
+                        const isUnlocked = AppState.canProceedFromCurrentPage();
+                        return `
+                            <button class="choice-btn" 
+                                    data-next="${choice.next}"
+                                    ${!isUnlocked ? 'disabled' : ''}>
+                                ${letter}. ${choice.text}
+                            </button>
+                        `;
+                    })
+                    .join('');
+                
+                $('#choicesList').html(choicesHtml);
+            },
+
+            renderEnding() {
+                const page = this.currentPageData;
+                AppState.endingsFound++;
+                
+                const endingHtml = `
+                    <div style="background: #f0f9ff; border: 2px solid #0077CC; border-radius: 10px; padding: 30px; text-align: center; margin: 20px 0;">
+                        <h3 style="font-family: 'Merriweather', serif; font-size: 1.8rem; color: #0077CC; margin-bottom: 20px;">
+                            ${page.endingMessage}
+                        </h3>
+                        <p style="font-size: 1.2rem; line-height: 1.7; color: #333; margin-bottom: 30px;">
+                            ${page.text}
+                        </p>
+                        <button class="btn btn-primary" id="restartBtn" style="padding: 12px 30px;">
+                            Start New Adventure
+                        </button>
+                    </div>
+                `;
+                
+                $('#choicesList').html(endingHtml);
+                this.updateProgress();
+            },
+
+            lockChoices() {
+                $('.choice-btn').prop('disabled', true);
+            },
+
+            unlockChoices() {
+                $('.choice-btn').prop('disabled', false);
+            },
+
+            updateProgress() {
+                $('#pagesRead').text(AppState.pagesRead.size);
+                $('#choicesMade').text(AppState.choicesMade);
+                $('#endingsFound').text(AppState.endingsFound);
+                
+                if (AppState.startTime) {
+                    const elapsedMinutes = Math.floor((Date.now() - AppState.startTime) / 60000);
+                    $('#timeSpent').text(elapsedMinutes + 'm');
+                }
+            }
+        };
+
+        // ============================================
+        // AUDIO RECORDING SYSTEM
+        // ============================================
+        const AudioSystem = {
+            mediaRecorder: null,
+            isRecording: false,
+            recordingChunks: [],
+            
+            async startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: true
+                    });
+                    
+                    this.mediaRecorder = new MediaRecorder(stream);
+                    this.recordingChunks = [];
+                    
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            this.recordingChunks.push(event.data);
+                        }
+                    };
+                    
+                    this.mediaRecorder.onstop = () => {
+                        this.saveRecording();
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    
+                    // Update UI
+                    $('#recordBtn').addClass('recording').html('⏹️ Stop Recording');
+                    $('.recording-indicator').show();
+                    
+                } catch (error) {
+                    console.error('Recording error:', error);
+                    alert('Please allow microphone access to record your reading.');
+                }
+            },
+            
+            stopRecording() {
+                if (this.mediaRecorder && this.isRecording) {
+                    this.mediaRecorder.stop();
+                    this.isRecording = false;
+                    
+                    // Update UI
+                    $('#recordBtn').removeClass('recording').html('🎤 Record My Reading');
+                    $('.recording-indicator').hide();
+                }
+            },
+            
+            saveRecording() {
+                const audioBlob = new Blob(this.recordingChunks, { type: 'audio/webm' });
+                const reader = new FileReader();
+                
+                reader.onloadend = () => {
+                    const base64Audio = reader.result;
+                    AppState.markPageRecorded(AppState.currentPage, base64Audio);
+                    
+                    // Enable playback and unlock choices
+                    $('#playbackBtn').prop('disabled', false);
+                    StoryManager.unlockChoices();
+                };
+                
+                reader.readAsDataURL(audioBlob);
+            },
+            
+            playRecording() {
+                if (AppState.currentRecording) {
+                    const audio = new Audio(AppState.currentRecording);
+                    audio.play();
+                }
+            }
+        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        $(document).ready(function() {
+            console.log("Document ready!");
+
+            // Start Adventure Button
+            $('#startBtn').on('click', function() {
+                console.log("Start button clicked!");
+                
+                const name = $('#studentName').val().trim();
+                if (!name) {
+                    alert('Please enter your name to begin the adventure!');
+                    return;
+                }
+                
+                AppState.studentName = name;
+                AppState.startTime = Date.now();
+                $('#studentNameDisplay').text(name);
+                
+                // Hide welcome screen and show story screen
+                $('#welcomeScreen').addClass('hide');
+                $('#storyScreen').removeClass('story-screen').addClass('show');
+                
+                // Load the first story page
+                StoryManager.loadPage('start');
+                
+                console.log("Story screen should now be visible!");
+            });
+
+            // Korean Tooltips
+            $(document).on('mouseenter', '.interactive-word', function(e) {
+                const word = $(this).data('word');
+                KoreanTooltip.show(word, e.pageX, e.pageY);
+            });
+
+            $(document).on('mouseleave', '.interactive-word', function() {
+                KoreanTooltip.hide();
+            });
+
+            // Also hide tooltip when clicking anywhere
+            $(document).on('click', function() {
+                KoreanTooltip.hide();
+            });
+
+            // Record Button
+            $('#recordBtn').on('click', function() {
+                if (AudioSystem.isRecording) {
+                    AudioSystem.stopRecording();
+                } else {
+                    AudioSystem.startRecording();
+                }
+            });
+
+            // Playback Button
+            $('#playbackBtn').on('click', function() {
+                AudioSystem.playRecording();
+            });
+
+            // Listen Button
+            $('#listenBtn').on('click', function() {
+                const text = $('#storyText').text();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            });
+
+            // Choices
+            $(document).on('click', '.choice-btn:not(:disabled)', function() {
+                if (!AppState.canProceedFromCurrentPage()) {
+                    alert('Please record your reading first!');
+                    return;
+                }
+                
+                AppState.choicesMade++;
+                const nextPage = $(this).data('next');
+                StoryManager.loadPage(nextPage);
+            });
+
+            // Restart Button (for endings)
+            $(document).on('click', '#restartBtn', function() {
+                // Reset stats but keep name
+                AppState.pagesRead.clear();
+                AppState.choicesMade = 0;
+                AppState.endingsFound = 0;
+                AppState.startTime = Date.now();
+                AppState.pageRecordings = {};
+                AppState.pageCompletion = {};
+                
+                StoryManager.loadPage('start');
+                alert('New adventure begins!');
+            });
+
+            // Handle Enter key in name input
+            $('#studentName').on('keypress', function(e) {
+                if (e.which === 13) { // Enter key
+                    $('#startBtn').click();
+                }
+            });
+
+            // Add some debug logging
+            console.log("Page elements:", {
+                welcomeScreen: $('#welcomeScreen').length,
+                storyScreen: $('#storyScreen').length,
+                startBtn: $('#startBtn').length
+            });
+        });
+    </script>
+</body>
+</html>
